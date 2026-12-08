@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { C, PAD, T, card, chip, ground, inside, measure, on, r, stampReadme, svg } from './style.mjs';
+import { C, PAD, T, apart, card, chip, ground, inside, measure, on, r, stampReadme, svg } from './style.mjs';
 
 const USER = 'HowardWoon';
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'live.svg');
@@ -14,6 +14,8 @@ const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'live.
 const SWATCH = ['#4E6851', '#B83A2D', '#DCC9A9', '#35483A', '#C9B38E', '#8E2C22'].map((f) => [f, on(f)]);
 const ROWS = ['#4E6851', '#B83A2D', '#C9B38E', '#35483A'].map((f) => [f, on(f)]);
 const CONTRIB_OUT = join(dirname(OUT), 'contrib.svg');
+const ACTIVITY_OUT = join(dirname(OUT), 'activity.svg');
+const README = join(dirname(OUT), '..', 'README.md');
 
 async function api(path) {
   const headers = { Accept: 'application/vnd.github+json', 'User-Agent': `${USER}-profile-live` };
@@ -277,6 +279,132 @@ try {
   console.log(label);
 } catch (err) {
   console.error(`contrib.svg kept as it was: ${err.message}`);
+}
+
+// ------------------------------------------------------------------ contribution activity: this month + the year's repos
+// The same facts as the "Contribution activity" feed on github.com/${USER}: commits per repository this month and the
+// repositories created. Only PUBLIC repositories are named; private work is counted, never named. The README gets a
+// generated list of links to the same repositories (an image cannot be clicked row by row).
+async function activityData(from) {
+  if (process.env.ACTIVITY_JSON) return JSON.parse(readFileSync(process.env.ACTIVITY_JSON, 'utf8'));
+  if (!process.env.GITHUB_TOKEN) throw new Error('no token for the contribution activity');
+  const repo = 'repository{name isPrivate url}';
+  const q = `query{user(login:"${USER}"){c:contributionsCollection(from:"${from}"){totalCommitContributions restrictedContributionsCount commitContributionsByRepository(maxRepositories:10){${repo} contributions{totalCount}} repositoryContributions(first:10){nodes{occurredAt ${repo}}}} y:contributionsCollection{totalCommitContributions commitContributionsByRepository(maxRepositories:10){${repo} contributions{totalCount}}}}}`;
+  const res = await fetch('https://api.github.com/graphql', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, 'Content-Type': 'application/json', 'User-Agent': `${USER}-profile-live` },
+    body: JSON.stringify({ query: q }),
+  });
+  if (!res.ok) throw new Error(`graphql: ${res.status}`);
+  return res.json();
+}
+
+try {
+  const now = new Date();
+  const from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
+  const month = now.toLocaleString('en', { month: 'long', year: 'numeric', timeZone: 'UTC' }).toUpperCase();
+  const { c: mo, y: yr } = (await activityData(from)).data.user;
+  const pub = (list) => list.filter((x) => !x.repository.isPrivate);
+  const monthRepos = pub(mo.commitContributionsByRepository).map((x) => [x.repository, x.contributions.totalCount]);
+  const privMonth =
+    mo.commitContributionsByRepository.filter((x) => x.repository.isPrivate).reduce((n, x) => n + x.contributions.totalCount, 0) +
+    mo.restrictedContributionsCount;
+  const created = pub(mo.repositoryContributions.nodes).map((n) => [n.repository, n.occurredAt.slice(0, 10)]);
+  const privCreated = mo.repositoryContributions.nodes.length - created.length;
+  const yearRepos = pub(yr.commitContributionsByRepository).map((x) => [x.repository, x.contributions.totalCount]).slice(0, 7);
+
+  const w = 840;
+  const x0 = 18;
+  const y0 = 14;
+  const cw = 798;
+  const half = (cw - 3 * PAD) / 2; // two columns, PAD between and around them
+  const lx = x0 + PAD;
+  const rx = lx + half + PAD;
+  const top = y0 + 104; // under the title block
+  const row = 34;
+  let b = '';
+  // left column: this month - commits per repository, then repositories created
+  const left = [];
+  let ly = top;
+  const head = (s, x, y) => T(s, { x, y, size: 11, kind: 'm', fill: C.mus, ls: 1.1 });
+  const bar = (x, y, wd, n, max, fill, i) =>
+    `<g class="bar" style="animation-delay:${(0.35 + i * 0.08).toFixed(2)}s"><rect x="${r(x)}" y="${r(y)}" width="${r(Math.max(6, (wd * n) / max))}" height="8" fill="${fill}" stroke="${C.cream}" stroke-opacity=".35"/></g>`;
+  const repoRow = (repo, n, max, x, y, wd, fill, i) =>
+    T(repo.name, { x, y, size: 13, kind: 'i', fill: C.cream, fit: wd - 70 }) +
+    T(String(n), { x: x + wd, y, size: 13, kind: 'm', fill: C.cream, anchor: 'end' }) +
+    bar(x, y + 8, wd, n, max, fill, i);
+  const monthTotal = mo.totalCommitContributions + mo.restrictedContributionsCount;
+  const nRepos = monthRepos.length + (privMonth ? 1 : 0);
+  left.push(head(`CREATED ${monthTotal} COMMIT${monthTotal === 1 ? '' : 'S'} IN ${nRepos} REPOSITOR${nRepos === 1 ? 'Y' : 'IES'}`, lx, ly));
+  ly += 30;
+  const mMax = Math.max(1, ...monthRepos.map(([, n]) => n), privMonth);
+  monthRepos.forEach(([repo, n], i) => {
+    left.push(repoRow(repo, n, mMax, lx, ly, half, C.sage, i));
+    ly += row;
+  });
+  if (privMonth) {
+    left.push(repoRow({ name: 'Private repositories' }, privMonth, mMax, lx, ly, half, C.pink, monthRepos.length));
+    ly += row;
+  }
+  if (!nRepos) {
+    left.push(T('No commits yet this month.', { x: lx, y: ly, size: 13, kind: 'i', fill: C.pink }));
+    ly += row;
+  }
+  ly += 14;
+  const nCreated = created.length + privCreated;
+  left.push(head(`CREATED ${nCreated} REPOSITOR${nCreated === 1 ? 'Y' : 'IES'}`, lx, ly));
+  ly += 30;
+  created.forEach(([repo, day]) => {
+    left.push(T(repo.name, { x: lx, y: ly, size: 13, kind: 'i', fill: C.cream, fit: half - 110 }));
+    left.push(T(day, { x: lx + half, y: ly, size: 11, kind: 'm', fill: C.pink, anchor: 'end' }));
+    ly += 26;
+  });
+  if (privCreated) {
+    left.push(T(`+ ${privCreated} private`, { x: lx, y: ly, size: 13, kind: 'i', fill: C.pink }));
+    ly += 26;
+  }
+  if (!nCreated) {
+    left.push(T('None yet this month.', { x: lx, y: ly, size: 13, kind: 'i', fill: C.pink }));
+    ly += 26;
+  }
+  const leftBottom = ly - 26 + 4;
+  // right column: the year's most-committed public repositories
+  let ry = top;
+  const right = [head('LAST 12 MONTHS · COMMITS BY REPOSITORY', rx, ry)];
+  ry += 30;
+  const yMax = Math.max(1, ...yearRepos.map(([, n]) => n));
+  yearRepos.forEach(([repo, n], i) => {
+    right.push(repoRow(repo, n, yMax, rx, ry, half, i === 0 ? C.mus : C.sage, i + 2));
+    ry += row;
+  });
+  const rightBottom = ry - row + 16;
+  const contentBottom = Math.max(leftBottom, rightBottom);
+  const ch = contentBottom - y0 + PAD + 4;
+  inside('activity', contentBottom, y0 + ch - 3);
+  const h = y0 + ch + 8 + 14;
+  b += ground(w, h);
+  b += `<g class="rise">${card(x0, y0, cw, ch, { sh: 8, fill: C.ink, rim: C.cream })}`;
+  b += T('ACTIVITY', { x: x0 + 24, y: y0 + 52, size: 36, kind: 'a', fill: C.cream });
+  b += T(`${month} ON GITHUB`, { x: x0 + 26, y: y0 + 74, size: 11, kind: 'm', fill: C.pink, ls: 1.2 });
+  apart('activity: title / columns', y0 + 74, top - 11, 14);
+  // one ink rule between the columns (Swiss grid)
+  b += `<rect x="${r(lx + half + PAD / 2 - 1)}" y="${top - 14}" width="2" height="${r(contentBottom - top + 14)}" fill="${C.cream}" fill-opacity=".25"/>`;
+  b += `</g>${left.join('')}${right.join('')}`;
+  const css = `
+.bar{animation:bar .7s cubic-bezier(.16,1,.3,1) both;transform-box:fill-box;transform-origin:left}
+@keyframes bar{from{transform:scaleX(0)}to{transform:none}}`;
+  const label = `Contribution activity, ${month}: ${monthTotal} commits in ${nRepos} repositor${nRepos === 1 ? 'y' : 'ies'} (${monthRepos.map(([p, n]) => `${p.name} ${n}`).join(', ')}${privMonth ? `, private ${privMonth}` : ''}); created ${nCreated} repositories. Last 12 months: ${yearRepos.map(([p, n]) => `${p.name} ${n}`).join(', ')}.`;
+  writeFileSync(ACTIVITY_OUT, svg(w, h, label, b, css), 'utf8');
+  console.log(label);
+  // the README's clickable list of the same public repositories, between its markers
+  const seenRepo = new Map();
+  for (const [p] of [...monthRepos, ...created, ...yearRepos]) seenRepo.set(p.name, p.url);
+  const links = [...seenRepo].map(([n, u]) => `[${n}](${u})`).join(' · ');
+  const md = readFileSync(README, 'utf8');
+  const next = md.replace(/(<!-- activity:start -->)[\s\S]*?(<!-- activity:end -->)/, `$1\n<p align="center"><sub><b>Open a repository:</b> ${links}</sub></p>\n$2`);
+  if (next !== md) writeFileSync(README, next, 'utf8');
+} catch (err) {
+  console.error(`activity.svg kept as it was: ${err.message}`);
 }
 
 stampReadme();

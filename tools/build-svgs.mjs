@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CONTACT, EXPERIENCE, HONOURS, PERSON, PROJECTS, SIG, STACK, TICKER } from './profile-data.mjs';
-import { C, PAD, T, card, chip, esc, extruded, film, ground, inside, stampReadme, measure, on, r, svg, tape, wrap } from './style.mjs';
+import { C, PAD, T, apart, card, chip, esc, extruded, film, ground, inside, stampReadme, measure, on, r, svg, tape, wrap } from './style.mjs';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets');
 mkdirSync(OUT, { recursive: true });
@@ -64,11 +64,17 @@ for (const [id, n, title, meta] of HEADS) {
 let HERO;
 {
   const w = 840;
-  const h = 470;
   const cx = 18;
   const cy = 42;
   const cw = 798;
-  const ch = 400;
+  // the film strip and THE RECORD are their own panels inside the card: PAD from its rims, 15 px of ground between them (owner:
+  // "why stick together"); the card grows to hold them
+  const fy = 340;
+  const fh = 50;
+  const ry = fy + fh + 20;
+  const rh = 64;
+  const ch = ry + rh + 5 + PAD + 3 - cy;
+  const h = cy + ch + 28;
   let b = ground(w, h);
   b += T('HOWARD WOON // PROFILE FILE', { x: 22, y: 27, size: 11, kind: 'm', fill: C.cream, ls: 1.2 });
   b += T('PORTFOLIO ON REQUEST · DM ME ↗', { x: 818, y: 27, size: 11, kind: 'm', fill: C.cream, ls: 1.2, anchor: 'end' });
@@ -117,10 +123,9 @@ let HERO;
   b += tape(PERSON.school, { x: 48, y: 300, size: 11.5, fill: C.pink, rot: -0.8, cls: 'drop', style: 'animation-delay:.95s' }).svg;
 
   // a strip of film: the achievements run through it
-  const fx = cx + 3;
-  const fw = cw - 6;
-  const fy = 340;
-  const fh = 50;
+  const fx = cx + PAD;
+  const fw = cw - 2 * PAD;
+  b += `<rect x="${fx + 5}" y="${fy + 5}" width="${fw}" height="${fh}" fill="${C.deep}"/>`;
   b += film(fx, fy, fw, fh, 'sp', 12);
   const tick = TICKER.join('  ★  ') + '  ★  ';
   const tw = measure(tick, 13, 'm', 1);
@@ -128,20 +133,21 @@ let HERO;
   for (let k = 0; k < 3; k++) b += T(tick, { x: fx + 12 + k * tw, y: fy + fh / 2 + 4.6, size: 13, kind: 'm', fill: C.cream, ls: 1 });
   b += `</g></g>`;
 
-  // the record: four figures on ink
-  const ry = fy + fh;
-  const rh = cy + ch - 3 - ry;
-  b += `<rect x="${fx}" y="${ry}" width="${fw}" height="${rh}" fill="${C.ink}"/>`;
-  b += `<rect x="${fx}" y="${ry}" width="120" height="${rh}" fill="${C.mus}"/>`;
-  b += T('THE', { x: fx + 16, y: ry + 25, size: 18, kind: 'a', fill: C.cream });
-  b += T('RECORD', { x: fx + 16, y: ry + 45, size: 18, kind: 'a', fill: C.cream });
-  const cw4 = (fw - 120) / 4;
+  // the record: four figures on an ink plate of its own
+  apart('hero: film strip / THE RECORD', fy + fh + 5, ry);
+  inside('hero: THE RECORD', ry + rh + 5, cy + ch - 3);
+  b += card(fx, ry, fw, rh, { fill: C.ink, sh: 5, rx: 10, rim: C.ink });
+  b += `<defs><clipPath id="rec"><rect x="${fx + 1.5}" y="${ry + 1.5}" width="${fw - 3}" height="${rh - 3}" rx="8.5"/></clipPath></defs>`;
+  b += `<rect x="${fx}" y="${ry}" width="120" height="${rh}" fill="${C.mus}" clip-path="url(#rec)"/><rect x="${fx + 120}" y="${ry}" width="3" height="${rh}" fill="${C.ink}"/>`;
+  b += T('THE', { x: fx + 18, y: ry + 28, size: 18, kind: 'a', fill: C.cream });
+  b += T('RECORD', { x: fx + 18, y: ry + 49, size: 18, kind: 'a', fill: C.cream });
+  const cw4 = (fw - 123) / 4;
   PERSON.figures.forEach((f, i) => {
-    const x = fx + 120 + i * cw4;
-    if (i) b += `<rect x="${r(x)}" y="${ry + 8}" width="2" height="${rh - 16}" fill="${C.cream}" fill-opacity=".18"/>`;
+    const x = fx + 123 + i * cw4;
+    if (i) b += `<rect x="${r(x)}" y="${ry + 12}" width="2" height="${rh - 24}" fill="${C.cream}" fill-opacity=".18"/>`;
     b += `<g class="rise" style="animation-delay:${(1.05 + i * 0.1).toFixed(2)}s">`;
-    b += T(f.value, { x: x + 16, y: ry + 30, size: 26, kind: 'a', fill: C.cream });
-    b += T(f.label, { x: x + 16, y: ry + 46, size: 10.5, kind: 'm', fill: C.pink, ls: 0.6, fit: cw4 - 26 });
+    b += T(f.value, { x: x + 18, y: ry + 33, size: 26, kind: 'a', fill: C.cream });
+    b += T(f.label, { x: x + 18, y: ry + 50, size: 10.5, kind: 'm', fill: C.pink, ls: 0.6, fit: cw4 - 30 });
     b += `</g>`;
   });
 

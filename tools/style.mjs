@@ -53,6 +53,12 @@ export function inside(what, contentBottom, innerBottom, pad = PAD) {
     throw new Error(`${what}: ${Math.round(innerBottom - contentBottom)} px under the content, needs ${pad} - make its panel grow`);
 }
 
+/** two stacked parts never touch: at least `min` px of ground between them (owner: "why stick together") */
+export function apart(what, upperBottom, lowerTop, min = 14) {
+  if (lowerTop - upperBottom < min - 0.5)
+    throw new Error(`${what}: only ${Math.round(lowerTop - upperBottom)} px between them, needs ${min}`);
+}
+
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** width in px: Anton is exact (its own advance table), mono is exact (0.6 em + spacing), Inter is a safe estimate */

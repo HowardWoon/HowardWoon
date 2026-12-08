@@ -3,7 +3,7 @@
      The LIVE panel is redrawn every day from GitHub's public API (.github/workflows/live.yml). -->
 
 <p>
-<a href="https://www.linkedin.com/in/howard-woon-hao-zhe-730b9337a/"><img src="./assets/hero.svg?v=363fdd7b" width="100%" alt="Howard Woon: AI Engineer · Software Engineer. I build full-stack systems and governed AI agents, then ship them on a hackathon clock. CS (Software Engineering) @ Universiti Malaya. Open to 2027 internships; portfolio on request. 4.00 CGPA, 07 projects built, 07 podiums in 2026, 03 finance and lead roles. Now: Part-Time Software Engineer, Operations and Automation @ SAPU."></a>
+<a href="https://www.linkedin.com/in/howard-woon-hao-zhe-730b9337a/"><img src="./assets/hero.svg?v=083e5df1" width="100%" alt="Howard Woon: AI Engineer · Software Engineer. I build full-stack systems and governed AI agents, then ship them on a hackathon clock. CS (Software Engineering) @ Universiti Malaya. Open to 2027 internships; portfolio on request. 4.00 CGPA, 07 projects built, 07 podiums in 2026, 03 finance and lead roles. Now: Part-Time Software Engineer, Operations and Automation @ SAPU."></a>
 </p>
 
 <p>
@@ -11,8 +11,15 @@
 </p>
 
 <p>
-<img src="./assets/contrib.svg?v=2284e582" width="100%" alt="Contribution heat map of the last 12 months on GitHub, with the total, active days, longest and current streak and the best day, refreshed daily.">
+<img src="./assets/contrib.svg?v=7372cb42" width="100%" alt="Contribution heat map of the last 12 months on GitHub, with the total, active days, longest and current streak and the best day, refreshed daily.">
 </p>
+
+<p>
+<img src="./assets/activity.svg?v=49792b87" width="100%" alt="Contribution activity this month: commits per repository and repositories created, plus the last 12 months of commits by repository, refreshed daily.">
+</p>
+<!-- activity:start -->
+<p align="center"><sub><b>Open a repository:</b> [TEDUH-ILMUcode](https://github.com/HowardWoon/TEDUH-ILMUcode) · [HowardWoon](https://github.com/HowardWoon/HowardWoon) · [BILAHUJAN-VHack2026](https://github.com/HowardWoon/BILAHUJAN-VHack2026) · [Catfish-Detector-ML-Models](https://github.com/HowardWoon/Catfish-Detector-ML-Models) · [Kuliah-F3---UM-Hackathon-2026](https://github.com/HowardWoon/Kuliah-F3---UM-Hackathon-2026) · [Slotify](https://github.com/HowardWoon/Slotify) · [Market-Intelligence-Prediction-AI](https://github.com/HowardWoon/Market-Intelligence-Prediction-AI) · [orvanta-genome](https://github.com/HowardWoon/orvanta-genome)</sub></p>
+<!-- activity:end -->
 
 <p align="center">
   <img src="./assets/head-projects.svg?v=01a0fb8f" width="100%" alt="01 Projects: 07 projects built.">
