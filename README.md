@@ -11,7 +11,7 @@
 </p>
 
 <p>
-<img src="./assets/contrib.svg?v=7372cb42" width="100%" alt="Contribution heat map of the last 12 months on GitHub, with the total, active days, longest and current streak and the best day, refreshed daily.">
+<img src="./assets/contrib.svg?v=2284e582" width="100%" alt="Contribution heat map of the last 12 months on GitHub, with the total, active days, longest and current streak and the best day, refreshed daily.">
 </p>
 
 <p>
