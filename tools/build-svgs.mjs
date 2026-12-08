@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CONTACT, EXPERIENCE, HONOURS, PERSON, PROJECTS, SIG, STACK, TICKER } from './profile-data.mjs';
-import { C, PAD, T, card, chip, esc, extruded, film, ground, inside, measure, on, r, svg, tape, wrap } from './style.mjs';
+import { C, PAD, T, card, chip, esc, extruded, film, ground, inside, stampReadme, measure, on, r, svg, tape, wrap } from './style.mjs';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets');
 mkdirSync(OUT, { recursive: true });
@@ -506,4 +506,5 @@ CONTACT.forEach((k, i) => {
 });
 
 for (const [name, content] of Object.entries(files)) writeFileSync(join(OUT, name), content, 'utf8');
+stampReadme();
 console.log(`wrote ${Object.keys(files).length} SVGs: ${Object.keys(files).join(', ')}`);

@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { C, PAD, T, card, chip, ground, inside, measure, on, r, svg } from './style.mjs';
+import { C, PAD, T, card, chip, ground, inside, measure, on, r, stampReadme, svg } from './style.mjs';
 
 const USER = 'HowardWoon';
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'live.svg');
@@ -278,3 +278,5 @@ try {
 } catch (err) {
   console.error(`contrib.svg kept as it was: ${err.message}`);
 }
+
+stampReadme();

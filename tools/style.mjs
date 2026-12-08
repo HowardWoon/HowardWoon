@@ -6,7 +6,8 @@
 // The three fonts are embedded (OFL, tools/fonts) so the pictures look the same on every machine; GitHub's image CSP
 // allows inline styles and data: fonts. Anton and mono text carry textLength, so even a fallback font keeps the layout.
 
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -44,7 +45,7 @@ export function on(fill) {
 }
 
 /** the least space between a panel's inner edge and anything inside it */
-export const PAD = 18;
+export const PAD = 26;
 
 /** build guard: stop the build when content comes closer than PAD to the inner edge of its panel */
 export function inside(what, contentBottom, innerBottom, pad = PAD) {
@@ -196,3 +197,16 @@ ${body}
 
 /** the terracotta ground every picture sits on (a hairline ink rim frames it on GitHub's light theme) */
 export const ground = (w, h) => `<rect x="0" y="0" width="${w}" height="${h}" fill="${C.bg}"/>`;
+
+/** every ./assets/*.svg link in README.md carries ?v=<hash of the file>: a changed picture gets a new address, so no
+ *  browser or cache keeps showing the old one */
+export function stampReadme() {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+  const file = join(root, 'README.md');
+  const before = readFileSync(file, 'utf8');
+  const after = before.replace(/(\.\/assets\/[\w-]+\.svg)(\?v=[0-9a-f]+)?/g, (_, path) => {
+    const hash = createHash('sha1').update(readFileSync(join(root, path))).digest('hex').slice(0, 8);
+    return `${path}?v=${hash}`;
+  });
+  if (after !== before) writeFileSync(file, after, 'utf8');
+}
