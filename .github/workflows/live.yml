@@ -1,0 +1,43 @@
+# Rebuilds the profile's SVGs every day: the animated cards from tools/profile-data.mjs and the LIVE panel from
+# GitHub's public API (public repos, stars, followers, recent public activity, languages). Commits only when a picture
+# changed. Public repository = free Actions minutes.
+name: live profile
+
+on:
+  schedule:
+    - cron: '0 0 * * *' # every day, 08:00 in Kuala Lumpur
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-profile
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Draw the cards
+        run: node tools/build-svgs.mjs
+      - name: Draw the live panel
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node tools/build-live.mjs
+      - name: Commit if a picture changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -m "live: refresh profile pictures"
+          git push
