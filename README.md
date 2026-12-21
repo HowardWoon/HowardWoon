@@ -7,11 +7,11 @@
 </p>
 
 <p>
-<img src="./assets/live.svg?v=8b14dbd0" width="100%" alt="Live from GitHub: public repos, stars, followers, recent public activity and the languages of the public repos, refreshed daily.">
+<img src="./assets/live.svg?v=c5f9ee28" width="100%" alt="Live from GitHub: public repos, stars, followers, recent public activity and the languages of the public repos, refreshed daily.">
 </p>
 
 <p>
-<img src="./assets/contrib.svg?v=c7a00627" width="100%" alt="Contribution heat map of the last 12 months on GitHub, with the total, active days, longest and current streak and the best day, refreshed daily.">
+<img src="./assets/contrib.svg?v=70da6725" width="100%" alt="Contribution heat map of the last 12 months on GitHub, with the total, active days, longest and current streak and the best day, refreshed daily.">
 </p>
 
 <p>
